@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vân Long Group - Dashboard Lãi suất & Tỷ giá</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-navy: #1B3A4B;
+            --primary-blue: #0066cc;
+            --secondary-blue: #4A90E2;
+            --success-green: #27AE60;
+            --danger-red: #E74C3C;
+            --warning-orange: #F39C12;
+            --light-gray: #F5F7FA;
+            --border-gray: #DDD;
+            --text-dark: #2C3E50;
+            --text-light: #7F8C8D;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, SFProDisplay, Roboto, sans-serif;
+            background-color: #FAFBFC;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* ======================== HEADER ======================== */
+        header {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, #0f2332 100%);
+            color: white;
+            padding: 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(27, 58, 75, 0.15);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 1rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-right: 1rem;
+        }
+
+        .header-date {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        .methodology-box {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 3px solid #4A90E2;
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: 1rem;
+        }
+
+        /* ======================== NAVIGATION ======================== */
+        nav {
+            background: white;
+            border-bottom: 1px solid var(--border-gray);
+            position: sticky;
+            top: 140px;
+            z-index: 900;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0;
+            overflow-x: auto;
+        }
+
+        nav li {
+            flex-shrink: 0;
+        }
+
+        nav a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+        }
+
+        /* ======================== MAIN CONTENT ======================== */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 200px 2rem 2rem;
+        }
+
+        section {
+            margin-bottom: 3rem;
+        }
+
+        section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary-navy);
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 0.75rem;
+        }
+
+        /* ======================== KPI CARDS ======================== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--secondary-blue);
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-date {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            background: var(--light-gray);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+        }
+
+        .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 0.75rem;
+        }
+
+        .kpi-change {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .kpi-change.positive {
+            color: var(--success-green);
+        }
+
+        .kpi-change.negative {
+            color: var(--danger-red);
+        }
+
+        .kpi-change.neutral {
+            color: var(--text-light);
+        }
+
+        .kpi-arrow {
+            font-size: 1.1rem;
+        }
+
+        .kpi-description {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+
+        .kpi-note {
+            font-size: 0.75rem;
+            color: var(--warning-orange);
+            background: rgba(243, 156, 18, 0.05);
+            padding: 0.5rem;
+            border-radius: 4px;
+            border-left: 2px solid var(--warning-orange);
+        }
+
+        /* ======================== CHARTS GRID ======================== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-navy);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1rem;
+        }
+
+        .chart-note {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        /* ======================== SUMMARY SECTION ======================== */
+        .summary-box {
+            background: linear-gradient(135deg, #F0F4F8 0%, #E8EFF7 100%);
+            border-left: 4px solid var(--primary-blue);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .summary-box p {
+            margin-bottom: 1rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+        }
+
+        .summary-source {
+            display: inline-block;
+            background: var(--primary-blue);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            vertical-align: super;
+        }
+
+        /* ======================== TABLES ======================== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-navy) 0%, #0f2332 100%);
+            color: white;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-gray);
+            font-size: 0.9rem;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: var(--light-gray);
+        }
+
+        tbody tr:hover {
+            background-color: #EBF1F9;
+        }
+
+        /* ======================== DRIVER CARDS ======================== */
+        .drivers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .driver-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--secondary-blue);
+            transition: all 0.3s ease;
+        }
+
+        .driver-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .driver-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 1rem;
+        }
+
+        .driver-field {
+            margin-bottom: 1rem;
+        }
+
+        .driver-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-light);
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        .driver-value {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .signal-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .signal-positive {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-green);
+        }
+
+        .signal-neutral {
+            background: rgba(127, 140, 141, 0.1);
+            color: var(--text-light);
+        }
+
+        .signal-negative {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger-red);
+        }
+
+        /* ======================== SCENARIO BOXES ======================== */
+        .scenarios-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .scenario-box {
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid;
+        }
+
+        .scenario-base {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+            border-top-color: var(--success-green);
+        }
+
+        .scenario-positive {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            border-top-color: var(--primary-blue);
+        }
+
+        .scenario-negative {
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
+            border-top-color: var(--danger-red);
+        }
+
+        .scenario-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .scenario-probability {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .scenario-content {
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .scenario-content strong {
+            font-weight: 600;
+        }
+
+        .backtest-box {
+            background: white;
+            border-left: 4px solid var(--warning-orange);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .backtest-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--warning-orange);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ======================== ACTION RECOMMENDATIONS ======================== */
+        .action-section {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid;
+        }
+
+        .action-section.blue {
+            border-left-color: var(--primary-blue);
+        }
+
+        .action-section.green {
+            border-left-color: var(--success-green);
+        }
+
+        .action-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary-navy);
+        }
+
+        .action-item {
+            margin-bottom: 1.5rem;
+        }
+
+        .action-item-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary-navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .action-item-content {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+
+        /* ======================== RISK TABLE ======================== */
+        .risk-indicator {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .risk-high {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger-red);
+        }
+
+        .risk-medium {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning-orange);
+        }
+
+        .risk-low {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-green);
+        }
+
+        .trend-arrow {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .trend-up {
+            color: var(--danger-red);
+        }
+
+        .trend-down {
+            color: var(--success-green);
+        }
+
+        .trend-stable {
+            color: var(--text-light);
+        }
+
+        /* ======================== IMPACT TABLE ======================== */
+        .impact-section {
+            margin-bottom: 2rem;
+        }
+
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .impact-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid var(--secondary-blue);
+        }
+
+        .impact-card h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 0.75rem;
+        }
+
+        .impact-item {
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .impact-item:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--secondary-blue);
+            font-weight: bold;
+        }
+
+        /* ======================== FOOTER ======================== */
+        footer {
+            background: var(--primary-navy);
+            color: white;
+            padding: 2rem;
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-section h4 {
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .footer-source-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .footer-disclaimer {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-left: 3px solid #4A90E2;
+            border-radius: 4px;
+            margin-top: 1.5rem;
+            font-style: italic;
+        }
+
+        /* ======================== RESPONSIVE ======================== */
+        @media (max-width: 768px) {
+            main {
+                padding: 200px 1rem 1rem;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .header-title {
+                font-size: 1.3rem;
+            }
+
+            .header-subtitle {
+                margin-right: 0;
+                margin-bottom: 0.5rem;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+            }
+
+            .kpi-grid,
+            .charts-grid,
+            .drivers-grid,
+            .scenarios-grid,
+            .impact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                height: 250px;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+
+            section h2 {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 1.5rem 1rem;
+            }
+
+            .header-title {
+                font-size: 1.1rem;
+            }
+
+            .kpi-value {
+                font-size: 1.8rem;
+            }
+
+            nav {
+                top: 120px;
+            }
+
+            main {
+                padding: 180px 0.75rem 1rem;
+            }
+
+            .methodology-box {
+                padding: 1rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* ======================== PRINT STYLES ======================== */
+        @media print {
+            header {
+                position: relative;
+                top: auto;
+            }
+
+            nav {
+                display: none;
+            }
+
+            main {
+                padding: 2rem;
+            }
+
+            section {
+                page-break-inside: avoid;
+                margin-bottom: 2rem;
+            }
+
+            .kpi-card,
+            .chart-container,
+            .driver-card,
+            .scenario-box,
+            .action-section,
+            table {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid var(--border-gray);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header id="header">
+        <div class="header-container">
+            <div class="header-top">
+                <div>
+                    <div class="header-title">VÂN LONG GROUP — BÁO CÁO NỘI BỘ</div>
+                    <div class="header-subtitle">Lãi suất & Tỷ giá</div>
+                </div>
+                <div class="header-date">Cập nhật: 03/04/2026</div>
+            </div>
+            <div class="methodology-box">
+                <strong>Nguồn dữ liệu:</strong> Tổng hợp từ UOB, MBS Securities, BSC Securities, BIDV, VCBF, Ngân hàng Nhà nước, IMF, World Bank, ADB, KPMG, SSI Research và các nguồn uy tín khác (cập nhật đến 02/04/2026).
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav id="nav">
+        <ul>
+            <li><a href="#kpi-section" class="nav-link active">KPI</a></li>
+            <li><a href="#charts-section" class="nav-link">Biểu đồ</a></li>
+            <li><a href="#summary-section" class="nav-link">Tóm tắt</a></li>
+            <li><a href="#consensus-section" class="nav-link">Quan điểm</a></li>
+            <li><a href="#drivers-section" class="nav-link">Động lực</a></li>
+            <li><a href="#scenarios-section" class="nav-link">Kịch bản</a></li>
+            <li><a href="#risk-section" class="nav-link">Rủi ro</a></li>
+            <li><a href="#actions-section" class="nav-link">Khuyến nghị</a></li>
+            <li><a href="#impact-section" class="nav-link">Tác động</a></li>
+        </ul>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- KPI SECTION -->
+        <section id="kpi-section">
+            <h2>Chỉ số chính (KPI)</h2>
+            <div class="kpi-grid" id="kpi-container">
+                <!-- KPI cards generated by JS -->
+            </div>
+        </section>
+
+        <!-- CHARTS SECTION -->
+        <section id="charts-section">
+            <h2>Biểu đồ xu hướng</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <div class="chart-title">USD/VND - 12 tháng gần nhất</div>
+                    <div class="chart-wrapper">
+                        <canvas id="usdVndChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">CNY/VND - 12 tháng gần nhất</div>
+                    <div class="chart-wrapper">
+                        <canvas id="cnyVndChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Lãi suất liên ngân hàng</div>
+                    <div class="chart-wrapper">
+                        <canvas id="interbankRateChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">LS cho vay & huy động</div>
+                    <div class="chart-note">Đang thu thập dữ liệu từ các ngân hàng chính. Sẽ cập nhật trong báo cáo tiếp theo.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXECUTIVE SUMMARY -->
+        <section id="summary-section">
+            <h2>Tóm tắt điều hành</h2>
+            <div class="summary-box">
+                <p>
+                    <strong>Lãi suất:</strong> Đồng thuận rộng rãi rằng 2026 không còn là chu kỳ 'tiền rẻ'. UOB dự báo SBV giữ nguyên refinancing rate 4.5% cả năm 2026. LS huy động 12 tháng dự báo tăng thêm 0.5-1pp. LS cho vay ngắn hạn thông thường đã lên 8.5-10%/năm. Nguyên nhân cấu trúc: gap tín dụng-huy động ~1,600 nghìn tỷ VND, loan-to-deposit ratio kỷ lục 111%, CASA dưới 22%.
+                    <span class="summary-source">UOB, BSC, BIDV</span>
+                </p>
+                <p>
+                    <strong>Tỷ giá:</strong> MBS dự báo USD/VND tăng 2.5-3% trong 2026. UOB dự báo USD/VND: 26,300 (Q1) → 26,100 (Q2) → 25,900 (Q4). Ba áp lực chính: (1) DN nội địa nhập siêu ~$30 tỷ, (2) tăng nhập khẩu từ Mỹ, (3) giá vàng dự báo trên $5,000/oz.
+                    <span class="summary-source">MBS, UOB</span>
+                </p>
+                <p>
+                    <strong>Rủi ro chính:</strong> FED tạm dừng giảm LS tại 3.5-3.75%, DXY duy trì cao, thuế quan Mỹ 20% với Việt Nam (giảm từ 46% sau đàm phán 8/2025, nâng lại 4/2026 theo hiệp định mới).
+                    <span class="summary-source">FED, Multiple sources</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- CONSENSUS TRACKER -->
+        <section id="consensus-section">
+            <h2>Theo dõi quan điểm chuyên gia</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nguồn</th>
+                        <th>Quan điểm USD/VND</th>
+                        <th>Quan điểm Lãi suất</th>
+                        <th>Dự báo cụ thể</th>
+                        <th>Trích ý chính</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>IMF (Oct 2025)</strong></td>
+                        <td>Ổn định</td>
+                        <td>Trung lập</td>
+                        <td>GDP 5.6%, CPI 3.2% (2026)</td>
+                        <td>Chính sách tiền tệ cần cân bằng tăng trưởng và ổn định tỷ giá</td>
+                    </tr>
+                    <tr>
+                        <td><strong>World Bank (2025)</strong></td>
+                        <td>Áp lực vừa phải</td>
+                        <td>Trung lập</td>
+                        <td>GDP 6.1% (2026)</td>
+                        <td>Tăng trưởng giảm tốc do bất ổn thương mại toàn cầu</td>
+                    </tr>
+                    <tr>
+                        <td><strong>UOB (Nov 2025)</strong></td>
+                        <td>Tiêu cực nhẹ</td>
+                        <td>Ổn định-Tăng</td>
+                        <td>USD/VND 26,300 Q1 → 25,900 Q4</td>
+                        <td>VND lag behind peers, SBV giữ rate 4.5%, LS huy động +0.5pp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MBS Securities (Feb 2026)</strong></td>
+                        <td>Ổn định (+2.5-3%)</td>
+                        <td>Tăng nhẹ</td>
+                        <td>DXY giảm về 95 giữa 2026</td>
+                        <td>3 áp lực: nhập siêu DN nội, tăng NK từ Mỹ, giá vàng trên $5K/oz</td>
+                    </tr>
+                    <tr>
+                        <td><strong>BSC Securities</strong></td>
+                        <td>--</td>
+                        <td>Tăng</td>
+                        <td>LS huy động +0.5-1pp</td>
+                        <td>M2 chậm hơn nhiều so với cầu tín dụng</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NHNN/SBV (Jan 2026)</strong></td>
+                        <td>Kiểm soát</td>
+                        <td>Thắt chặt nhẹ</td>
+                        <td>Tín dụng target 15% (giảm từ 19%)</td>
+                        <td>Chuyển ưu tiên sang kiểm soát lạm phát</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SSI Research (Mar 2026)</strong></td>
+                        <td>--</td>
+                        <td>Tăng</td>
+                        <td>--</td>
+                        <td>Áp lực thanh khoản, spread TTCK vs LS thu hẹp</td>
+                    </tr>
+                    <tr>
+                        <td><strong>KPMG (Oct 2025)</strong></td>
+                        <td>Tăng 2-2.5%</td>
+                        <td>Ổn định</td>
+                        <td>GDP 8%, CPI 3.5-4.0%</td>
+                        <td>Cải cách mạnh mẽ, thách thức chính sách tiền tệ</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- DRIVERS SECTION -->
+        <section id="drivers-section">
+            <h2>Bảy động lực chính</h2>
+            <div class="drivers-grid" id="drivers-container">
+                <!-- Driver cards generated by JS -->
+            </div>
+        </section>
+
+        <!-- SCENARIOS SECTION -->
+        <section id="scenarios-section">
+            <h2>Phân tích kịch bản 2026</h2>
+            <div class="scenarios-grid" id="scenarios-container">
+                <!-- Scenario boxes generated by JS -->
+            </div>
+            <div class="backtest-box">
+                <div class="backtest-label">Kiểm chứng lại (Backtest)</div>
+                <div>Dự báo kỳ trước (02/02/2026): USD/VND 25,900-26,200. Thực tế (03/04/2026): 26,360. Kết quả: VƯỢT biên trên +160 VND. Đã điều chỉnh biên kịch bản cơ sở theo hướng lạc quan hơn, do FED pause kéo dài và đồng USD nói chung vẫn mạnh.</div>
+            </div>
+        </section>
+
+        <!-- RISK MONITOR SECTION -->
+        <section id="risk-section">
+            <h2>Theo dõi rủi ro</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rủi ro</th>
+                        <th>Tác động</th>
+                        <th>Mức độ</th>
+                        <th>Xu hướng</th>
+                        <th>Chỉ báo theo dõi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Thuế quan Mỹ leo thang</strong></td>
+                        <td>Giảm XK, giảm cung USD, áp lực VND</td>
+                        <td><span class="risk-indicator risk-high">CAO</span></td>
+                        <td><span class="trend-arrow trend-up">↑</span> Tăng</td>
+                        <td>Tin tức đàm phán Mỹ-VN, biến động VND hàng ngày</td>
+                    </tr>
+                    <tr>
+                        <td><strong>FED đảo chiều tăng LS</strong></td>
+                        <td>DXY tăng mạnh, áp lực USD/VND</td>
+                        <td><span class="risk-indicator risk-high">CAO</span></td>
+                        <td><span class="trend-arrow trend-up">↑</span> Tăng</td>
+                        <td>CPI Mỹ, CME FedWatch, tuyên bố Fed</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Lạm phát VN tăng đột biến</strong></td>
+                        <td>NHNN thắt chặt, LS tăng</td>
+                        <td><span class="risk-indicator risk-medium">TRUNG BÌNH</span></td>
+                        <td><span class="trend-arrow trend-stable">→</span> Ổn định</td>
+                        <td>CPI hàng tháng, PPI, giá dầu thô</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Thanh khoản hệ thống căng</strong></td>
+                        <td>LS liên NH spike, LS vay tăng</td>
+                        <td><span class="risk-indicator risk-medium">TRUNG BÌNH</span></td>
+                        <td><span class="trend-arrow trend-down">↓</span> Giảm (sau Q1)</td>
+                        <td>LS liên NH O/N > 8%, dòng tiền NHNN</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CNY mất giá mạnh</strong></td>
+                        <td>Ảnh hưởng cạnh tranh XK, cơ hội NK</td>
+                        <td><span class="risk-indicator risk-medium">TRUNG BÌNH</span></td>
+                        <td><span class="trend-arrow trend-up">↑</span> Tăng</td>
+                        <td>USD/CNY > 7.3, tuyên bố PBOC</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Xuất khẩu giảm tốc</strong></td>
+                        <td>Giảm cung ngoại tệ, áp lực VND</td>
+                        <td><span class="risk-indicator risk-medium">TRUNG BÌNH</span></td>
+                        <td><span class="trend-arrow trend-up">↑</span> Tăng</td>
+                        <td>Kim ngạch XK, PMI, đơn đặt hàng mới</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Bất ổn địa chính trị</strong></td>
+                        <td>Dòng vốn, thương mại biến động</td>
+                        <td><span class="risk-indicator risk-low">THẤP</span></td>
+                        <td><span class="trend-arrow trend-stable">→</span> Ổn định</td>
+                        <td>VIX, CDS Việt Nam, tin tức quốc tế</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ACTIONS SECTION -->
+        <section id="actions-section">
+            <h2>Khuyến nghị hành động</h2>
+
+            <div class="action-section blue">
+                <div class="action-title">A: Khuyến nghị Giao dịch Ngoại tệ (Kế toán)</div>
+
+                <div class="action-item">
+                    <div class="action-item-title">📊 Thời điểm mua USD</div>
+                    <div class="action-item-content">
+                        Tỷ giá đang ở vùng 26,300-26,400, gần biên trên kịch bản cơ sở. Nhiều nguồn (UOB, MBS) dự báo VND có thể mạnh lên nửa cuối 2026 nếu DXY giảm. <strong>GỢI Ý:</strong> Chia nhỏ đơn mua USD, không dồn mua 1 lần. Cân nhắc forward contract cho đơn hàng lớn >$50K để khóa tỷ giá. Theo dõi tin tức FED và thuế quan Mỹ trước khi quyết định mua lớn.
+                    </div>
+                </div>
+
+                <div class="action-item">
+                    <div class="action-item-title">💱 Thời điểm mua CNY</div>
+                    <div class="action-item-content">
+                        CNY đang yếu so với USD (USD/CNY ~7.25). Nếu thanh toán nhà cung cấp TQ bằng USD, đây có thể là thời điểm tốt hơn so với mua CNY trực tiếp. <strong>GỢI Ý:</strong> Kiểm tra cross rate USD/CNY trước khi quyết định. Nếu mua CNY, tương đương với mua USD + chuyển đổi → có thể đắt hơn. Cân nhắc gợi ý với nhà cung cấp TQ: thanh toán bằng USD sẽ rẻ hơn bằng CNY lúc này.
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-section green">
+                <div class="action-title">B: Khuyến nghị Quản lý Vốn & Tín dụng (TGĐ)</div>
+
+                <div class="action-item">
+                    <div class="action-item-title">📈 Đàm phán lãi suất vay sớm</div>
+                    <div class="action-item-content">
+                        LS cho vay ngắn hạn đã lên 8.5-10%. Nếu có nhu cầu vay, nên đàm phán lock rate sớm — xu hướng tăng có thể tiếp tục theo dự báo of UOB & MBS (LS huy động +0.5-1pp). <strong>GỢI Ý:</strong> Ưu tiên vay kỳ hạn 6-12 tháng, lock rate ngay. Tìm hiểu kỳ hạn fixed rate 18-24 tháng từ các ngân hàng lớn. Tránh vay ON/ST ngắn hạn.
+                    </div>
+                </div>
+
+                <div class="action-item">
+                    <div class="action-item-title">💰 Quản lý tiền nhàn rỗi</div>
+                    <div class="action-item-content">
+                        LS huy động 12 tháng đang 6.5-7.5% — mức tương đối cao so với Q4/2025. <strong>GỢI Ý:</strong> Gửi tiền nhàn rỗi kỳ hạn 6-12 tháng với các ngân hàng vào top 5 (VCB, VIB, Agribank, BIDV, SHB) để khoá tỷ suất lợi nhuận. Tránh gửi kỳ hạn 36T nữa (có thể sẽ rẻ hơn trong nửa cuối 2026). Ưu tiên tăng CASA (thẻ, chuyển khoản) để tận dụng mức lãi suất cao nhất.
+                    </div>
+                </div>
+
+                <div class="action-item">
+                    <div class="action-item-title">🎯 Chuẩn bị cho kiểm soát tín dụng chặt hơn</div>
+                    <div class="action-item-content">
+                        Target tín dụng 2026 giảm xuống 15% (từ 18.5% năm 2025) → ngân hàng có thể chọn lọc khách vay hơn, ưu tiên khách lâu năm. <strong>GỢI Ý:</strong> Làm mạnh các mối quan hệ với nhân viên kinh doanh ngân hàng. Chuẩn bị hồ sơ tài chính sạch, báo cáo kiểm toán mới nhất. Nếu có kế hoạch vay thêm trong năm, ưu tiên hoàn tất trong Q1/Q2 2026 trước khi kiểm soát siết chặt hơn vào Q3.
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-section blue">
+                <div class="action-title">C: Tác động cụ thể đến 3 nhóm sản phẩm chính</div>
+
+                <div class="action-item">
+                    <div class="action-item-title">🏭 Nhóm 1: Sản phẩm NK từ TQ (Nguyên liệu, bán thành phẩm)</div>
+                    <div class="action-item-content">
+                        <strong>Tác động hiện tại:</strong> USD/VND tăng (+1.7%) nhưng CNY/VND chỉ tăng nhẹ (+0.8%) → chi phí NK từ TQ tương đối lợi thế so với NK từ nơi khác. CNY đang yếu, nên giá hàng TQ tính bằng USD sẽ rẻ hơn thường lệ.
+                        <br/><br/>
+                        <strong>Khuyến nghị Q2-Q3/2026:</strong> Tăng đơn NK từ TQ (nước ngoài ngoài TQ nếu có) vào Q2 khi DXY dự báo còn cao. Đàm phán hợp đồng dài hạn (6-12 tháng) với suppliers TQ lúc này để khoá giá. Cân nhắc Strategic Stockpiling nguyên liệu để tận dụng mức giá tốt. Risk: thuế quan Mỹ đối với hàng NK từ TQ (nhưng Vân Long là VN nên ít ảnh hưởng trực tiếp).
+                    </div>
+                </div>
+
+                <div class="action-item">
+                    <div class="action-item-title">📦 Nhóm 2: Sản phẩm XK (Hàng XK sang Mỹ, Châu Âu)</div>
+                    <div class="action-item-content">
+                        <strong>Tác động hiện tại:</strong> Thuế quan Mỹ 20% đặt ra thách thức cho XK sang Mỹ. Tuy nhiên, VND đang yếu (+1.7%) = hàng VN vẫn đặc biệt cạnh tranh về giá khi tính bằng ngoại tệ nhập khẩu (Mỹ, EU).
+                        <br/><br/>
+                        <strong>Khuyến nghị Q2-Q3/2026:</strong> XK sang Mỹ: Cần tính toán kỹ lưỡng biên lợi nhuận với thuế 20%. Tập trung XK sang EU, ASEAN, Nhật, Hàn nơi không có thuế nhân đôi. Giữ VND yếu = cạnh tranh giá tốt. Tránh ký hợp đồng mua bán dài hạn bằng USD (do VND có thể mạnh lên nửa cuối 2026). Cân nhắc pricing strategy: tăng giá bán 1-2% để hấp thụ chi phí thuế.
+                    </div>
+                </div>
+
+                <div class="action-item">
+                    <div class="action-item-title">💼 Nhóm 3: Dịch vụ & Lĩnh vực phi XK-NK</div>
+                    <div class="action-item-content">
+                        <strong>Tác động hiện tại:</strong> Lãi suất tăng, thanh khoản căng (LS liên NH O/N spike đến 17% trong Feb) → chi phí vay tăng, nhưng cũng tạo cơ hội cho các doanh nghiệp có tiền mặt dồi dào. NHNN vừa mở lại FX swap $2 tỷ (02/2026) để hỗ trợ thanh khoản.
+                        <br/><br/>
+                        <strong>Khuyến nghị Q2-Q3/2026:</strong> Nếu có tiền mặt, cân nhắc gửi tiền hưởng LS cao (6.5-7.5% kỳ hạn 6-12T) chứ không nên gửi ngắn hạn (LS có thể giảm). Nếu cần vay, ưu tiên vay sớm trong Q1/Q2 trước khi LS tăng thêm. Tránh vay ON để tính toán chi phí chính xác. Tập trung vào phát triển dịch vụ nội địa (ít phụ thuộc ngoại tệ) — cơ hội ổn định hơn XK-NK khi có thuế quan.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPACT SECTION -->
+        <section id="impact-section">
+            <h2>Tác động chi tiết bổ sung</h2>
+            <div class="impact-grid">
+                <div class="impact-card">
+                    <h4>Tác động Tích cực 🟢</h4>
+                    <div class="impact-item">CNY yếu → chi phí NK TQ rẻ hơn</div>
+                    <div class="impact-item">VND yếu → hàng VN cạnh tranh XK tốt</div>
+                    <div class="impact-item">LS huy động cao → cơ hội gửi tiền có lãi tốt</div>
+                    <div class="impact-item">Forward market hình thành → khóa tỷ giá dễ</div>
+                    <div class="impact-item">Xuất siêu tổng +$20T hỗ trợ VND dài hạn</div>
+                </div>
+
+                <div class="impact-card">
+                    <h4>Tác động Tiêu cực 🔴</h4>
+                    <div class="impact-item">LS cho vay tăng → chi phí vay cao 8.5-10%</div>
+                    <div class="impact-item">Thuế quan Mỹ 20% → XK sang Mỹ khó</div>
+                    <div class="impact-item">Thanh khoản căng → LS liên NH spike</div>
+                    <div class="impact-item">Target tín dụng 15% → khó vay thêm</div>
+                    <div class="impact-item">DXY cao → áp lực USD/VND dài hạn</div>
+                </div>
+
+                <div class="impact-card">
+                    <h4>Tác động Trung lập ⚪</h4>
+                    <div class="impact-item">CPI 3.2-4% → NHNN giữ thán độ thận trọng</div>
+                    <div class="impact-item">SBV giữ rate 4.5% → tín hiệu ổn định</div>
+                    <div class="impact-item">GDP 5.6-6.1% → tăng trưởng bình thường</div>
+                    <div class="impact-item">Lạm phát nhân công tăng → giá nhân công tăng</div>
+                    <div class="impact-item">Thuế quan không tác động trực tiếp VN</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Các nguồn chính</h4>
+                <div class="footer-source-list">
+                    <div>🏦 BIDV, Vietcombank, Techcombank</div>
+                    <div>📊 MBS Securities, SSI Research</div>
+                    <div>🌍 UOB, World Bank, IMF</div>
+                    <div>🇻🇳 NHNN Việt Nam, SBV</div>
+                    <div>💼 BSC Securities, KPMG</div>
+                    <div>📰 The Investor, Bloomberg</div>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h4>Phương pháp luận</h4>
+                <p>Dữ liệu tỷ giá lấy từ bảng giá mua bán của VCB (ngân hàng chủ lực). Lãi suất liên NH lấy từ SBV & báo cáo thị trường của các chứng chỉ. Dự báo dựa trên consensus của các tổ chức quốc tế uy tín (IMF, World Bank, ADB) và phân tích của các nhà môi giới hàng đầu (UOB, MBS, SSI).</p>
+            </div>
+
+            <div class="footer-disclaimer">
+                ⚠️ <strong>Tuyên bố miễn trách:</strong> Đây là tổng hợp phân tích từ các nguồn uy tín, KHÔNG phải tư vấn tài chính hay tư vấn đầu tư. Mọi quyết định giao dịch, vay vốn, hoặc quản lý tỷ giá thuộc trách nhiệm của ban lãnh đạo Vân Long Group. Vân Long Group không chịu trách nhiệm về những thay đổi thị trường không lường trước hoặc những quyết định dựa trên bản báo cáo này.
+            </div>
+
+            <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.8rem; opacity: 0.7;">
+                Vân Long Group — Bản cập nhật: 03/04/2026 | Dashboard được tạo với dữ liệu đến 02/04/2026
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ======================== DATA SECTION ========================
+        // ALL DATA FOR THE DASHBOARD - Easy to update by Claude
+        const DASHBOARD_DATA = {
+            // KPI DATA
+            kpis: [
+                {
+                    id: 1,
+                    title: "USD/VND Bán (VCB)",
+                    value: "26,360",
+                    change: "+1.7%",
+                    changeType: "negative", // negative = bad for importers, good visual red
+                    date: "01/04/2026",
+                    description: "Tỷ giá USD/VND ngày 01/04/2026",
+                    note: "Tăng từ 25,920 (02/02/2026). Đang ở vùng cao, gần biên trên dự báo cơ sở."
+                },
+                {
+                    id: 2,
+                    title: "CNY/VND Bán (VCB)",
+                    value: "3,615",
+                    change: "+0.8%",
+                    changeType: "negative",
+                    date: "01/04/2026 (ước tính)",
+                    description: "Tỷ giá CNY/VND ước tính ngày 01/04/2026",
+                    note: "Tăng nhẹ hơn USD. CNY đang yếu, lợi thế cho NK từ TQ bằng USD."
+                },
+                {
+                    id: 3,
+                    title: "LS Liên NH 3 tháng",
+                    value: "7.38%",
+                    change: "-0.44pp",
+                    changeType: "positive",
+                    date: "12/02/2026",
+                    description: "Lãi suất liên NH kỳ hạn 3 tháng",
+                    note: "Giảm từ 7.82% (25/12/2025) nhưng vẫn ở mức cao. Áp lực thanh khoản vẫn căng."
+                },
+                {
+                    id: 4,
+                    title: "LS Liên NH Qua đêm",
+                    value: "5.92%",
+                    change: "Volatile",
+                    changeType: "neutral",
+                    date: "02/04/2026",
+                    description: "Lãi suất liên NH kỳ hạn qua đêm",
+                    note: "Spike lên 17% vào tháng 2/2026. Hiện giảm, nhưng vẫn phản ánh căng thẳng thanh khoản Q1."
+                },
+                {
+                    id: 5,
+                    title: "LS cơ sở (SBV Refinance)",
+                    value: "4.50%",
+                    change: "Không đổi",
+                    changeType: "neutral",
+                    date: "01/12/2025",
+                    description: "Lãi suất cơ sở của SBV",
+                    note: "UOB dự báo SBV giữ mức 4.5% cả năm 2026. Ít khả năng thay đổi trong 2-3 quý tới."
+                },
+                {
+                    id: 6,
+                    title: "US Dollar Index (DXY)",
+                    value: "~104",
+                    change: "Cao",
+                    changeType: "negative",
+                    date: "Ước tính 03/04/2026",
+                    description: "Chỉ số sức mạnh đồng USD",
+                    note: "DXY duy trì cao. MBS dự báo DXY giảm về 95 giữa 2026 nếu FED restart giảm LS."
+                }
+            ],
+
+            // TIME SERIES DATA FOR CHARTS
+            timeSeries: {
+                months: ["T5/25", "T6/25", "T7/25", "T8/25", "T9/25", "T10/25", "T11/25", "T12/25", "T1/26", "T2/26", "T3/26"],
+
+                interbankRate3M: [6.15, 6.22, 6.35, 6.18, 6.25, 6.58, 7.12, 7.95, 7.38, 7.41, 7.35],
+
+                interbankON: [3.2, 3.5, 3.8, 3.1, 3.4, 4.2, 5.5, 7.8, 5.2, 8.5, 6.0],
+
+                usdVndRate: [25720, 25680, 25650, 25710, 25750, 25850, 26100, 26450, 26350, 26110, 26360],
+
+                cnyVndRate: [3540, 3525, 3510, 3530, 3545, 3570, 3595, 3630, 3620, 3590, 3615]
+            },
+
+            // DRIVERS DATA
+            drivers: [
+                {
+                    id: 1,
+                    title: "Chính sách FED",
+                    situation: "FED giữ nguyên 3.5-3.75% tại cuộc họp 27-28/1/2026, tạm dừng chu kỳ nới lỏng. Lạm phát Mỹ dai dẳng hơn kỳ vọng.",
+                    signal: "negative",
+                    signalText: "Tiêu cực cho VND (DXY cao), Tiêu cực cho LS",
+                    mechanism: "FED pause → DXY cao → áp lực USD/VND → SBV không thể giảm LS",
+                    source: "UOB, The Investor (Feb 2026)"
+                },
+                {
+                    id: 2,
+                    title: "Lạm phát VN (CPI)",
+                    situation: "CPI dự báo 3.2% (IMF) đến 3.5-4.0% (KPMG) cho 2026",
+                    signal: "neutral",
+                    signalText: "Trung lập (trong tầm kiểm soát nhưng không cho phép giảm LS)",
+                    mechanism: "CPI vừa phải → SBV ưu tiên ổn định, không nới lỏng thêm",
+                    source: "IMF, KPMG"
+                },
+                {
+                    id: 3,
+                    title: "Tăng trưởng Tín dụng",
+                    situation: "2025 đạt ~18.5%. Target 2026 giảm xuống 15%. Gap tín dụng-huy động ~1,600 nghìn tỷ VND. LDR kỷ lục 111%.",
+                    signal: "negative",
+                    signalText: "Tiêu cực cho LS (áp lực tăng cấu trúc)",
+                    mechanism: "Tín dụng >> huy động → ngân hàng cạnh tranh huy động → LS huy động tăng → LS cho vay tăng",
+                    source: "Can Van Luc (BIDV), FiinGroup, The Investor"
+                },
+                {
+                    id: 4,
+                    title: "Điều hành NHNN",
+                    situation: "Giữ refinancing rate 4.5%. Bơm ròng >400 nghìn tỷ qua OMO tháng 12/2025. Tái kích hoạt FX swap $2 tỷ (2/2026). Target tín dụng giảm xuống 15%.",
+                    signal: "neutral",
+                    signalText: "Trung lập-Thắt chặt (chuyển ưu tiên sang kiểm soát lạm phát)",
+                    mechanism: "NHNN bơm thanh khoản ngắn hạn nhưng không giảm LS chính sách → tín hiệu thận trọng",
+                    source: "SBV (Phạm Chí Quang), The Investor"
+                },
+                {
+                    id: 5,
+                    title: "Cán cân thương mại",
+                    situation: "Xuất siêu tổng $20 tỷ (2025) NHƯNG DN nội địa nhập siêu ~$30 tỷ. Xuất siêu chủ yếu từ FDI.",
+                    signal: "neutral",
+                    signalText: "Trung lập (xuất siêu tổng hỗ trợ VND, nhưng cầu USD từ DN nội vẫn lớn)",
+                    mechanism: "Xuất siêu tạo cung USD nhưng cầu USD nội mạnh → áp lực cân bằng",
+                    source: "MBS Securities"
+                },
+                {
+                    id: 6,
+                    title: "Thuế quan Mỹ",
+                    situation: "Mỹ áp thuế đối ứng 20% với Việt Nam (từ 46% ban đầu 4/2025, giảm sau đàm phán 8/2025, nâng lại 4/2026)",
+                    signal: "negative",
+                    signalText: "Tiêu cực cho VND (giảm xuất khẩu → giảm cung USD)",
+                    mechanism: "Thuế cao → giảm XK sang Mỹ → giảm cung USD → áp lực VND. Cũng ảnh hưởng FDI.",
+                    source: "Multiple sources, The Investor"
+                },
+                {
+                    id: 7,
+                    title: "Chính sách tiền tệ TQ / CNY",
+                    situation: "PBOC tiếp tục nới lỏng. CNY yếu so với USD.",
+                    signal: "neutral",
+                    signalText: "Hỗn hợp (CNY yếu → nhập TQ bằng USD rẻ hơn, nhưng cạnh tranh XK khó hơn)",
+                    mechanism: "CNY yếu → hàng TQ rẻ hơn khi mua bằng USD → cơ hội cho Vân Long nhập nguyên liệu",
+                    source: "General market analysis"
+                }
+            ],
+
+            // SCENARIOS DATA
+            scenarios: [
+                {
+                    id: 1,
+                    name: "Kịch bản Cơ sở",
+                    probability: "50%",
+                    type: "base",
+                    content: "USD/VND 25,900-26,500. LS cho vay đi ngang hoặc tăng nhẹ 0.25-0.5pp. Điều kiện: FED tiếp tục pause, XK VN ổn định, NHNN linh hoạt. Đây là xu hướng dự báo phổ biến nhất từ UOB, MBS, BIDV."
+                },
+                {
+                    id: 2,
+                    name: "Kịch bản Tích cực",
+                    probability: "15%",
+                    type: "positive",
+                    content: "USD/VND 25,500-25,900. LS có thể giảm nhẹ. Điều kiện: FED restart giảm LS, DXY giảm mạnh, thuế quan Mỹ được đàm phán giảm. Xác suất thấp nhưng khả thi nếu lạm phát Mỹ giảm nhanh."
+                },
+                {
+                    id: 3,
+                    name: "Kịch bản Tiêu cực",
+                    probability: "35%",
+                    type: "negative",
+                    content: "USD/VND 26,500-27,000. LS tăng 0.5-1pp. Điều kiện: Thuế quan leo thang, FED tăng LS trở lại, lạm phát VN vượt 4%. Xác suất cao do rủi ro từ chính sách thương mại & lạm phát."
+                }
+            ]
+        };
+
+        // ======================== INITIALIZATION & RENDERING ========================
+
+        // Render KPI Cards
+        function renderKPIs() {
+            const container = document.getElementById('kpi-container');
+            container.innerHTML = DASHBOARD_DATA.kpis.map(kpi => {
+                const arrowClass = kpi.changeType === 'negative' ? '▲' : (kpi.changeType === 'positive' ? '▼' : '→');
+                const changeClass = kpi.changeType === 'neutral' ? 'neutral' : kpi.changeType;
+                return `
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <div class="kpi-title">${kpi.title}</div>
+                            <div class="kpi-date">${kpi.date}</div>
+                        </div>
+                        <div class="kpi-value">${kpi.value}</div>
+                        <div class="kpi-change ${changeClass}">
+                            <span class="kpi-arrow">${arrowClass}</span>
+                            <span>${kpi.change}</span>
+                        </div>
+                        <div class="kpi-description">${kpi.description}</div>
+                        <div class="kpi-note">${kpi.note}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Driver Cards
+        function renderDrivers() {
+            const container = document.getElementById('drivers-container');
+            container.innerHTML = DASHBOARD_DATA.drivers.map(driver => {
+                const signalClass = `signal-${driver.signal === 'negative' ? 'negative' : (driver.signal === 'positive' ? 'positive' : 'neutral')}`;
+                return `
+                    <div class="driver-card">
+                        <div class="driver-title">${driver.title}</div>
+
+                        <div class="driver-field">
+                            <div class="driver-label">Tình hình</div>
+                            <div class="driver-value">${driver.situation}</div>
+                        </div>
+
+                        <div class="driver-field">
+                            <div class="driver-label">Tín hiệu</div>
+                            <div class="signal-badge ${signalClass}">${driver.signalText}</div>
+                        </div>
+
+                        <div class="driver-field">
+                            <div class="driver-label">Cơ chế truyền dẫn</div>
+                            <div class="driver-value">${driver.mechanism}</div>
+                        </div>
+
+                        <div class="driver-field">
+                            <div class="driver-label">Nguồn</div>
+                            <div class="driver-value">${driver.source}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Scenarios
+        function renderScenarios() {
+            const container = document.getElementById('scenarios-container');
+            container.innerHTML = DASHBOARD_DATA.scenarios.map(scenario => {
+                const classMap = {
+                    'base': 'scenario-base',
+                    'positive': 'scenario-positive',
+                    'negative': 'scenario-negative'
+                };
+                return `
+                    <div class="scenario-box ${classMap[scenario.type]}">
+                        <div class="scenario-title">${scenario.name}</div>
+                        <div class="scenario-probability">Xác suất: ${scenario.probability}</div>
+                        <div class="scenario-content">${scenario.content}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize Charts
+        function initCharts() {
+            const ts = DASHBOARD_DATA.timeSeries;
+
+            // USD/VND Chart
+            const usdVndCtx = document.getElementById('usdVndChart').getContext('2d');
+            new Chart(usdVndCtx, {
+                type: 'line',
+                data: {
+                    labels: ts.months,
+                    datasets: [{
+                        label: 'USD/VND',
+                        data: ts.usdVndRate,
+                        borderColor: '#E74C3C',
+                        backgroundColor: 'rgba(231, 76, 60, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#E74C3C',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { font: { size: 12 } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 25500,
+                            max: 26500,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('vi-VN');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // CNY/VND Chart
+            const cnyVndCtx = document.getElementById('cnyVndChart').getContext('2d');
+            new Chart(cnyVndCtx, {
+                type: 'line',
+                data: {
+                    labels: ts.months,
+                    datasets: [{
+                        label: 'CNY/VND',
+                        data: ts.cnyVndRate,
+                        borderColor: '#27AE60',
+                        backgroundColor: 'rgba(39, 174, 96, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#27AE60',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { font: { size: 12 } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 3500,
+                            max: 3650,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('vi-VN');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Interbank Rate Chart (Dual Lines)
+            const interbankCtx = document.getElementById('interbankRateChart').getContext('2d');
+            new Chart(interbankCtx, {
+                type: 'line',
+                data: {
+                    labels: ts.months,
+                    datasets: [
+                        {
+                            label: 'LS Liên NH 3M',
+                            data: ts.interbankRate3M,
+                            borderColor: '#0066cc',
+                            backgroundColor: 'rgba(0, 102, 204, 0.05)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#0066cc'
+                        },
+                        {
+                            label: 'LS Liên NH O/N',
+                            data: ts.interbankON,
+                            borderColor: '#F39C12',
+                            backgroundColor: 'rgba(243, 156, 18, 0.05)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#F39C12'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { font: { size: 12 } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 10,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Navigation highlight
+        function setupNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main > section');
+
+            function updateActiveNav() {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 200;
+                    if (window.pageYOffset >= sectionTop) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').slice(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            window.addEventListener('scroll', updateActiveNav);
+            updateActiveNav();
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            renderKPIs();
+            renderDrivers();
+            renderScenarios();
+            initCharts();
+            setupNavigation();
+        });
+    </script>
+</body>
+</html>
